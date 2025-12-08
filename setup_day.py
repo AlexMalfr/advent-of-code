@@ -1,8 +1,9 @@
+import argparse
+import datetime
+import os
+
 import requests
 from dotenv import load_dotenv
-import os
-import sys
-import datetime
 
 load_dotenv()
 
@@ -14,8 +15,38 @@ RESET = '\033[0m'
 AOC_COOKIE = os.environ['AOC_COOKIE']   # Connection cookie from https://adventofcode.com/ ("session" cookie)
 AUTHOR = os.environ['AUTHOR']           # Author name
 
-day  = int(sys.argv[1]) if len(sys.argv) > 1 else datetime.datetime.now().day
-year = int(sys.argv[2]) if len(sys.argv) > 2 else datetime.datetime.now().year
+
+def parse_arguments() -> tuple[int, int]:
+    parser = argparse.ArgumentParser(description='Bootstrap an Advent of Code day directory and files.')
+    parser.add_argument('values', nargs='*', metavar='YEAR_OR_DAY', help='Year (>= 1000) and day (1-24 or 1-12) in any order.')
+    args = parser.parse_args()
+
+    if len(args.values) > 2:
+        parser.error('Provide at most two numeric arguments (year and day).')
+
+    now = datetime.datetime.now()
+    year = now.year
+    day = now.day
+
+    for raw_value in args.values:
+        try:
+            value = int(raw_value, 10)
+        except ValueError:
+            parser.error(f'Invalid numeric value: {raw_value}')
+
+        if value >= 1000:
+            year = value
+        else:
+            day = value
+
+    max_day = 25 if year < 2025 else 12  # AoC since 2025 stop at day 12
+    if not 1 <= day <= max_day:
+        parser.error(f'Day must be between 1 and {max_day} for year {year}.')
+
+    return year, day
+
+
+year, day = parse_arguments()
 
 
 # Create the folder for the year and/or day if they don't exist
@@ -23,7 +54,7 @@ year_directory = str(year)
 if not os.path.exists(year_directory):
     os.mkdir(year_directory)
 
-day_directory = f'{day:02d}'
+day_directory = str(day)
 if not os.path.exists(f'{year_directory}/{day_directory}'):
     os.mkdir(f'{year_directory}/{day_directory}')
 
