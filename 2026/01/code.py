@@ -31,14 +31,15 @@ def part1(ids):
     return product(sorted(counts.keys(), key=lambda x: counts[x], reverse=True)[:3])
 
 def part2(ids):
-    return ...
+    counts = get_counts(ids)
+    return product(sorted(counts.keys(), key=lambda x: counts[x], reverse=False)[:3])
 
 
 # Tests
 text_example1 = [57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76]
 
 assert part1(text_example1) == 186276
-assert part2(text_example1) == ...
+assert part2(text_example1) == 193050
 
 
 # Results
