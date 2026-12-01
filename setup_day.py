@@ -5,7 +5,8 @@ import os
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()
+# Prefer the project settings when a shell still has an older session cookie.
+load_dotenv(override=True)
 
 GREEN = '\033[92m'
 YELLOW = '\033[93m'
@@ -54,7 +55,7 @@ year_directory = str(year)
 if not os.path.exists(year_directory):
     os.mkdir(year_directory)
 
-day_directory = str(day)
+day_directory = f'{day:02d}'
 if not os.path.exists(f'{year_directory}/{day_directory}'):
     os.mkdir(f'{year_directory}/{day_directory}')
 
@@ -67,12 +68,12 @@ if not os.path.exists(f'{year_directory}/{day_directory}/input.txt'):
     if r.ok:
         with open(f"{year_directory}/{day_directory}/input.txt", "wb") as f:
             f.write(r.content)
-        print(f'{GREEN}Downloaded input file for {year}/{day}{RESET}')
+        print(f'{GREEN}Downloaded input file for {year_directory}/{day_directory}{RESET}')
     else:
         print(
             f'{RED}' \
             f'Error getting input for day {day} of year {year} (Status code: {r.status_code})\n' \
-            f'Message: "{r.text.strip()}"' \
+            f'Message: "{r.text.strip()}" ' \
             f'(Maybe update the cookie in the .env file?)' \
             f'{RESET}'
         )
@@ -85,6 +86,6 @@ if not os.path.exists(f"{year_directory}/{day_directory}/code.py"):
         with open('template.py', 'r') as template_file:
             template_content = template_file.read()
             f.write(template_content.replace("{year}", str(year)).replace("{day}", str(day)).replace("{author}", AUTHOR))
-    print(f'{GREEN}Created template for {year}/{day}{RESET}')
+    print(f'{GREEN}Created template for {year_directory}/{day_directory}{RESET}')
 else:
     print(f'{YELLOW}File {year_directory}/{day_directory}/code.py already exists, ignoring...{RESET}')
