@@ -79,6 +79,42 @@ def find_best_program(program: str) -> str:
 
 
 
+
+def fond_best_program_fast(program: str) -> str:
+    # Ecrit par Github Copilot à partir de l'idée suivante :
+    # Parcourt le pattern à l'envers pour trouver directement la couleur
+    # restante qui maximise le déplacement depuis la couleur courante.
+
+    best_program = program
+    best_total = -1
+
+    for start_color in dict.fromkeys(program):
+        candidate = list(program)
+        start_index = candidate.index(start_color)
+        candidate[0], candidate[start_index] = candidate[start_index], candidate[0]
+
+        for i in range(len(candidate) - 1):
+            current_index = pattern.index(candidate[i])
+            for offset in range(len(pattern)):
+                desired_color = pattern[(current_index - offset) % len(pattern)]
+                try:
+                    best_index = candidate.index(desired_color, i + 1)
+                except ValueError:
+                    continue
+                candidate[i + 1], candidate[best_index] = candidate[best_index], candidate[i + 1]
+                break
+
+        candidate = "".join(candidate)
+        total = compute_steps(candidate)
+        if total > best_total:
+            best_program = candidate
+            best_total = total
+
+    return best_program
+
+
+
+
 # Part 1 & 2
 def part1(program):
     return compute_steps(program)
@@ -121,6 +157,12 @@ assert compute_steps(program_example3_best) == 55
 
 program_example4_best = find_best_program(program_example4)
 assert compute_steps(program_example4_best) == 103
+
+# Tests for the fast version of the part 2 method
+assert fond_best_program_fast(program_example1) == program_example1_best
+assert fond_best_program_fast(program_example2) == program_example2_best
+assert fond_best_program_fast(program_example3) == find_best_program(program_example3)
+assert fond_best_program_fast(program_example4) == find_best_program(program_example4)
 
 # Results
 print(f'Part 1 : {part1(program)}')
